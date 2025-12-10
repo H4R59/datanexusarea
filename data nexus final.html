@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Nexes | Premium Network Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. CORE VARIABLES & RESET --- */
+        :root {
+            --bg-deep: #050507;
+            --bg-card: rgba(20, 25, 35, 0.6);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --accent-cyan: #00f2ff;
+            --accent-purple: #7000ff;
+            --accent-success: #00ff9d;
+            --text-main: #ffffff;
+            --text-muted: #8b9bb4;
+            --border-glow: rgba(0, 242, 255, 0.2);
+            --font-main: 'Inter', sans-serif;
+            --font-tech: 'Rajdhani', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.05) 0%, transparent 40%);
+        }
+
+        /* --- 2. LAYOUT GRID --- */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        /* PC Layout */
+        @media (min-width: 1024px) {
+            .app-container {
+                grid-template-columns: 350px 1fr;
+                grid-template-rows: auto 1fr;
+                height: 100vh;
+                overflow: hidden;
+            }
+            .sidebar { grid-row: 1 / -1; }
+            .main-content { overflow-y: auto; }
+        }
+
+        /* --- 3. PREMIUM UI COMPONENTS --- */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.1);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            font-family: var(--font-tech);
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- 4. SPEEDOMETER ANIMATION --- */
+        .speed-gauge {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 180deg, 
+                var(--accent-cyan) 0%, 
+                var(--accent-purple) 50%, 
+                rgba(255,255,255,0.1) 50%
+            );
+            margin: 0 auto 30px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.15);
+            animation: pulse-glow 3s infinite;
+        }
+
+        .speed-inner {
+            width: 220px;
+            height: 220px;
+            background: var(--bg-deep);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .speed-value {
+            font-family: var(--font-tech);
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .speed-unit {
+            color: var(--text-muted);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        /* --- 5. 3D MAP / RADAR VISUALIZATION --- */
+        .map-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            background: radial-gradient(circle, #1a202c 0%, #050507 70%);
+            border-radius: 16px;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Creating a CSS 3D Grid Floor */
+        .grid-floor {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.2) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: rotateX(60deg) translateY(-20%) translateX(-25%);
+            animation: grid-move 10s linear infinite;
+        }
+
+        /* Radar Scanner */
+        .radar-scan {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            transform: translate(-50%, -50%) rotateX(60deg);
+            border-radius: 50%;
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1) inset;
+        }
+        
+        .radar-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan));
+            transform-origin: 0 0;
+            animation: radar-spin 2s linear infinite;
+        }
+
+        /* Tower Pin */
+        .tower-pin {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 0 10px var(--accent-cyan));
+            transition: all 0.5s ease;
+        }
+        
+        .tower-icon {
+            font-size: 2rem;
+            color: var(--accent-cyan);
+        }
+        
+        .tower-label {
+            background: rgba(0,0,0,0.8);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: #fff;
+            border: 1px solid var(--accent-cyan);
+            margin-top: 5px;
+        }
+
+        /* --- 6. STATS GRID --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-val {
+            font-family: var(--font-tech);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .text-cyan { color: var(--accent-cyan); }
+        .text-purple { color: var(--accent-purple); }
+        .text-green { color: var(--accent-success); }
+
+        /* --- 7. BUTTONS --- */
+        .btn-scan {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-family: var(--font-tech);
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-scan:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.4);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes radar-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes grid-move {
+            0% { transform: rotateX(60deg) translateY(-20%) translateX(-25%); }
+            100% { transform: rotateX(60deg) translateY(-15%) translateX(-25%); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 50px rgba(0, 242, 255, 0.15); }
+            50% { box-shadow: 0 0 70px rgba(112, 0, 255, 0.3); }
+        }
+        
+        .loading-text:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <aside class="sidebar glass-panel">
+        <header>
+            <div class="brand">Data Nexes</div>
+            <div style="width:10px; height:10px; background:var(--accent-success); border-radius:50%; box-shadow: 0 0 10px var(--accent-success);"></div>
+        </header>
+
+        <div class="speed-gauge">
+            <div class="speed-inner">
+                <div class="speed-value" id="mainSpeed">0</div>
+                <div class="speed-unit">MBPS</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-label">Latency</span>
+                <span class="stat-val text-cyan" id="pingVal">-- ms</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Jitter</span>
+                <span class="stat-val text-muted" id="jitterVal">-- ms</span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-label">Upload</span>
+                <span class="stat-val text-purple" id="uploadVal">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Download</span>
+                <span class="stat-val text-green" id="downloadVal">--</span>
+            </div>
+        </div>
+
+        <button class="btn-scan" onclick="startDeepScan()">Initialize Scan</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="glass-panel" style="margin-bottom: 20px;">
+            <h3 style="margin-bottom: 15px; font-family: var(--font-tech); text-transform: uppercase; color: var(--accent-cyan);">Real-Time Geo Spatial Tower Map</h3>
+            
+            <div class="map-container" id="mapDisplay">
+                <div class="grid-floor"></div>
+                <div class="radar-scan">
+                    <div class="radar-line"></div>
+                </div>
+                </div>
+        </div>
+
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 15px; font-family: var(--font-tech); text-transform: uppercase;">Connection Diagnostics</h3>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between;">
+                <div class="stat-item">
+                    <span class="stat-label">Signal Provider</span>
+                    <span class="stat-val" id="providerName">Analyzing...</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Bandwidth Type</span>
+                    <span class="stat-val text-cyan" id="netType">5G / NR</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Signal Strength</span>
+                    <span class="stat-val text-green" id="dbmVal">-- dBm</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Distance to Tower</span>
+                    <span class="stat-val text-purple" id="towerDist">-- m</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 0.85rem; color: var(--text-muted);">
+                <span style="color: var(--accent-cyan);">System Log:</span> <span id="logText">Waiting for user initialization...</span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // --- SIMULATION LOGIC ---
+    // Note: Real browser security prevents accessing raw cell tower data without a backend API.
+    // This script simulates the premium experience and logic flow.
+
+    const els = {
+        speed: document.getElementById('mainSpeed'),
+        ping: document.getElementById('pingVal'),
+        jitter: document.getElementById('jitterVal'),
+        upload: document.getElementById('uploadVal'),
+        download: document.getElementById('downloadVal'),
+        provider: document.getElementById('providerName'),
+        dbm: document.getElementById('dbmVal'),
+        dist: document.getElementById('towerDist'),
+        log: document.getElementById('logText'),
+        map: document.getElementById('mapDisplay')
+    };
+
+    let isScanning = false;
+
+    function startDeepScan() {
+        if (isScanning) return;
+        isScanning = true;
+        
+        // 1. Reset UI
+        updateLog("Establishing secure handshake with nearest node", true);
+        els.provider.innerText = "Triangulating...";
+        
+        // Clear old towers
+        const oldTowers = document.querySelectorAll('.tower-pin');
+        oldTowers.forEach(t => t.remove());
+
+        // 2. Phase 1: Signal Locking (Simulated)
+        setTimeout(() => {
+            els.provider.innerText = "VERIZON / AIRTEL / JIO (Detected)"; // Example dynamic text
+            els.dbm.innerText = (Math.floor(Math.random() * (75 - 50 + 1)) + 50) * -1 + " dBm";
+            els.netType.innerText = "5G (SA)";
+            updateLog("Carrier signal locked. Encrypting channel...");
+        }, 1500);
+
+        // 3. Phase 2: Tower Mapping (3D Visualization)
+        setTimeout(() => {
+            spawnTower(50, 40, "Primary Node", true);
+            spawnTower(20, 70, "Relay A", false);
+            spawnTower(80, 20, "Relay B", false);
+            
+            const dist = Math.floor(Math.random() * 300) + 50;
+            els.dist.innerText = dist + " m";
+            updateLog(`Tower triangulation complete. Nearest node: ${dist}m`);
+        }, 3000);
+
+        // 4. Phase 3: Speed Test Animation
+        let speedInterval = setInterval(() => {
+            // Generate realistic fluctuation
+            let rawSpeed = Math.floor(Math.random() * 400) + 150;
+            els.speed.innerText = rawSpeed;
+            
+            // Update circular gradient based on speed
+            const deg = (rawSpeed / 1000) * 360; 
+            document.querySelector('.speed-gauge').style.background = 
+                `conic-gradient(from 180deg, var(--accent-cyan) 0%, var(--accent-purple) ${deg/3.6}%, rgba(255,255,255,0.1) 0%)`;
+
+        }, 100);
+
+        // 5. Finalize Results
+        setTimeout(() => {
+            clearInterval(speedInterval);
+            isScanning = false;
+            
+            const finalDownload = (Math.random() * (600 - 300) + 300).toFixed(1);
+            const finalUpload = (Math.random() * (100 - 30) + 30).toFixed(1);
+            
+            els.speed.innerText = Math.floor(finalDownload);
+            els.download.innerText = finalDownload + " Mb";
+            els.upload.innerText = finalUpload + " Mb";
+            els.ping.innerText = Math.floor(Math.random() * 20) + 5 + " ms";
+            els.jitter.innerText = Math.floor(Math.random() * 5) + 1 + " ms";
+            
+            updateLog("Diagnostics complete. Optimized path found.");
+            
+        }, 8000); // 8 seconds full scan
+    }
+
+    function updateLog(msg, loading = false) {
+        els.log.innerHTML = msg + (loading ? "<span class='loading-text'></span>" : "");
+    }
+
+    function spawnTower(top, left, label, isActive) {
+        const pin = document.createElement('div');
+        pin.className = 'tower-pin';
+        pin.style.top = top + '%';
+        pin.style.left = left + '%';
+        pin.style.zIndex = isActive ? 100 : 10;
+        
+        // 3D effect: Scale based on "distance" (top position)
+        const scale = 0.5 + (top / 100);
+        pin.style.transform = `translate(-50%, -100%) scale(${scale})`;
+
+        pin.innerHTML = `
+            <div class="tower-icon" style="color: ${isActive ? 'var(--accent-success)' : 'var(--text-muted)'}">📍</div>
+            <div class="tower-label" style="opacity: ${isActive ? 1 : 0.6}">${label}</div>
+        `;
+        
+        els.map.appendChild(pin);
+        
+        // Simple entry animation
+        pin.style.opacity = 0;
+        setTimeout(() => pin.style.opacity = 1, 100);
+    }
+</script>
+
+</body>
+</html>
